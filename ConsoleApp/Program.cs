@@ -1,7 +1,7 @@
 ﻿
 using Opc.UaFx.Client;
 
-Console.WriteLine("Опытное приложение связи с OPC-сервером");
+Console.WriteLine("Простейшее приложение связи с OPC-сервером");
 
 var endpointUrl = "opc.tcp://127.0.0.1:49320";
 var nodeId = "ns=2;s=ChannelMitsubishiFX.DeviceFX3U.MetrazhSutki";
