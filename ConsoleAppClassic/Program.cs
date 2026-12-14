@@ -5,7 +5,7 @@ using Opc.Ua.Client;
 Console.WriteLine("Опытное приложение связи с OPC-сервером");
 
 var ct = CancellationToken.None;
-string endpointUrl = "opc.tcp://127.0.0.1:49320";
+var endpointUrl = "opc.tcp://127.0.0.1:49320";
 
 // 1. Настройка сервисов и конфигурации клиента
 var services = new ServiceCollection();
@@ -30,13 +30,13 @@ await using var provider = services.BuildServiceProvider();
 
 // 2. Получение фабрики сессий и подключение
 var sessionFactory = provider.GetRequiredService<Func<CancellationToken, Task<ManagedSession>>>();
-using ManagedSession session = await sessionFactory(ct);
+var session = await sessionFactory(ct);
 
 Console.WriteLine($"Подключено к серверу. ID сессии: {session.SessionId}");
 
 // 3. Чтение значения узла (например, текущее время сервера: i=2258)
-NodeId nodeId = new NodeId(2258, 0); // ns=0;i=2258 (Server_ServerStatus_CurrentTime)
-DataValue value = await session.ReadValueAsync(nodeId);
+var nodeId = new NodeId(2258, 0); // ns=0;i=2258 (Server_ServerStatus_CurrentTime)
+var value = await session.ReadValueAsync(nodeId);
 Console.WriteLine($"Текущее время сервера: {value.WrappedValue} (Статус: {value.StatusCode})");
 
 // 4. Чтение значения произвольного узла
