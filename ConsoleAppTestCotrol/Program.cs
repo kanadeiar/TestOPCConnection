@@ -1,6 +1,4 @@
-﻿
-
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Opc.Ua;
 using Opc.Ua.Client;
 
@@ -30,7 +28,7 @@ await using var provider = services.BuildServiceProvider();
 
 // 2. Получение фабрики сессий и подключение
 var sessionFactory = provider.GetRequiredService<Func<CancellationToken, Task<ManagedSession>>>();
-var session = await sessionFactory(ct);
+await using var session = await sessionFactory(ct);
 
 Console.WriteLine($"Подключено к серверу. ID сессии: {session.SessionId}");
 
@@ -50,6 +48,10 @@ var writeValue = new WriteValue
 var writeResponse = await session.WriteAsync(null, new[] { writeValue }, ct);
 Console.WriteLine($"Результат записи: {writeResponse.Results[0]}");
 
+Console.WriteLine("Состояние:");
+var nWork = NodeId.Parse("ns=2;s=ChannelSiemens.DeviceS7_1200.Work");
+var valueWork = await session.ReadValueAsync(nWork);
+Console.WriteLine($"Текущее значение Work: {valueWork.WrappedValue} (Статус: {valueWork.StatusCode})");
 
 Console.WriteLine("Нажать любую кнопку для остановки");
 Console.ReadKey();

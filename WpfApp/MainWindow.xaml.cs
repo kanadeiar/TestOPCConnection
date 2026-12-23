@@ -21,12 +21,6 @@ namespace WpfApp
             InitializeComponent();
         }
 
-        private void ButtonUpdate_Click(object sender, RoutedEventArgs e)
-        {
-            var pars = ConnectionToOpcServer.GetParameters();
-            TextBoxMetrazh.Text = pars.Item1.ToString();
-            TextBoxSpeed.Text = pars.Item2.ToString();
 
-        }
     }
 }
