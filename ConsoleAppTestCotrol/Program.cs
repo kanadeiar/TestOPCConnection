@@ -1,13 +1,13 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Opc.Ua;
 using Opc.Ua.Client;
+using WpfApp;
 
 Console.WriteLine("Опытное приложение связи с OPC-сервером");
 
 var ct = CancellationToken.None;
 var endpointUrl = "opc.tcp://127.0.0.1:49320";
 
-// 1. Настройка сервисов и конфигурации клиента
 var services = new ServiceCollection();
 
 services
@@ -23,47 +23,34 @@ services
             Endpoint = new ConfiguredEndpoint(null, new EndpointDescription(endpointUrl)),
         };
     });
+services
+    .AddSingleton<SimpleOpcClientService>();
 
 await using var provider = services.BuildServiceProvider();
 
-// 2. Получение фабрики сессий и подключение
-var sessionFactory = provider.GetRequiredService<Func<CancellationToken, Task<ManagedSession>>>();
-await using var session = await sessionFactory(ct);
+var service = provider.GetRequiredService<SimpleOpcClientService>();
+var session = await service.StartAsync(ct);
 
 Console.WriteLine($"Подключено к серверу. ID сессии: {session.SessionId}");
 
-var n1 = NodeId.Parse("ns=2;s=ChannelSiemens.DeviceS7_1200.Start");
-var value1 = await session.ReadValueAsync(n1);
-Console.WriteLine($"Текущее значение Start: {value1.WrappedValue} (Статус: {value1.StatusCode})");
-
+var start = await service.CurrentStateOfStartReadAsync();
+Console.WriteLine($"Текущее значение Start: {start.WrappedValue} (Статус: {start.StatusCode})");
 
 Console.WriteLine("Нажать любую кнопку для старта");
 Console.ReadKey();
-var writeValue = new WriteValue
-{
-    NodeId = NodeId.Parse("ns=2;s=ChannelSiemens.DeviceS7_1200.Start"),
-    AttributeId = Attributes.Value,
-    Value = new DataValue(new Variant(true)),
-};
-var writeResponse = await session.WriteAsync(null, new[] { writeValue }, ct);
-Console.WriteLine($"Результат записи: {writeResponse.Results[0]}");
+
+var resultStart = await service.CommandStartAsync(ct);
+Console.WriteLine("Запись старта: " + resultStart);
 
 Console.WriteLine("Состояние:");
-var nWork = NodeId.Parse("ns=2;s=ChannelSiemens.DeviceS7_1200.Work");
-var valueWork = await session.ReadValueAsync(nWork);
-Console.WriteLine($"Текущее значение Work: {valueWork.WrappedValue} (Статус: {valueWork.StatusCode})");
+var work = await service.WorkReadAsync();
+Console.WriteLine($"Текущее значение Work: {work.WrappedValue} (Статус: {work.StatusCode})");
 
 Console.WriteLine("Нажать любую кнопку для остановки");
 Console.ReadKey();
-writeValue = new WriteValue
-{
-    NodeId = NodeId.Parse("ns=2;s=ChannelSiemens.DeviceS7_1200.Stop"),
-    AttributeId = Attributes.Value,
-    Value = new DataValue(new Variant(true)),
-};
-writeResponse = await session.WriteAsync(null, new[] { writeValue }, ct);
-Console.WriteLine($"Результат записи: {writeResponse.Results[0]}");
 
+var resultStop = await service.CommandStopAsync(ct);
+Console.WriteLine("Запись остановки: " + resultStart);
 
 Console.WriteLine("Нажать любую кнопку для завершения ...");
 Console.ReadKey();

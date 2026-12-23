@@ -5,8 +5,13 @@ using System.Windows;
 
 namespace WpfApp;
 
-public class ConnectionToOpcServer
+public class ConnectionToOpcServerService
 {
+    public ConnectionToOpcServerService()
+    {
+        
+    }
+
     //public static (int, int) GetParameters()
     //{
     //    using var client = new OpcClient("opc.tcp://127.0.0.1:49320");
