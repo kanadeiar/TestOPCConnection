@@ -4,15 +4,10 @@ using Opc.Ua.Client;
 
 namespace WpfApp;
 
-public class SimpleOpcClientService
+public class SimpleOpcClientService(IServiceProvider provider)
 {
-    Func<CancellationToken, Task<ManagedSession>> _sessionFactory;
+    Func<CancellationToken, Task<ManagedSession>> _sessionFactory = provider.GetRequiredService<Func<CancellationToken, Task<ManagedSession>>>();
     ManagedSession? _session;
-
-    public SimpleOpcClientService(IServiceProvider provider)
-    {
-        _sessionFactory = provider.GetRequiredService<Func<CancellationToken, Task<ManagedSession>>>();
-    }
 
     public async Task<ManagedSession> StartAsync(CancellationToken ct)
     {

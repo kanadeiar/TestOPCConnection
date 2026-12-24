@@ -29,7 +29,7 @@ services
 await using var provider = services.BuildServiceProvider();
 
 var service = provider.GetRequiredService<SimpleOpcClientService>();
-var session = await service.StartAsync(ct);
+using var session = await service.StartAsync(ct);
 
 Console.WriteLine($"Подключено к серверу. ID сессии: {session.SessionId}");
 
