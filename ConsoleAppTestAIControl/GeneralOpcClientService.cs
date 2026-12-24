@@ -56,4 +56,27 @@ public class GeneralOpcClientService(IServiceProvider provider)
 
         return writeResponse.Results[0];
     }
+
+    public async Task<DataValue> SpeedReadAsync()
+    {
+        if (_session == null) return DataValue.Null;
+
+        var node = NodeId.Parse("ns=2;s=ChannelSiemens.DeviceS7_1200.Speed");
+        return await _session.ReadValueAsync(node);
+    }
+
+    public async Task<StatusCode> CommandSetSpeed(int speed, CancellationToken ct)
+    {
+        if (_session == null) return StatusCodes.Bad;
+
+        var writeValue = new WriteValue
+        {
+            NodeId = NodeId.Parse("ns=2;s=ChannelSiemens.DeviceS7_1200.Speed"),
+            AttributeId = Attributes.Value,
+            Value = new DataValue(new Variant((uint)speed)),
+        };
+        var writeResponse = await _session.WriteAsync(null, new[] { writeValue }, ct);
+
+        return writeResponse.Results[0];
+    }
 }

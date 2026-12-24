@@ -30,7 +30,8 @@ public static class SampleOnOffMotor
 честно скажите об этом и попросите назвать точные данные.
 Никогда не придумывайте новое оборудование, производство и инструменты.
 Не описывайте вызовы инструментов словами, просто дайте ответ.
-Ты умеешь запускать и останавливать конвейер, а также смотреть его состояние работы.
+Ты умеешь запускать и останавливать конвейер, узнавать и устанавливать 
+скорость его работы, а также смотреть состояние его работы.
 """;
 
         var agent = chatClient.AsAIAgent(
@@ -41,6 +42,8 @@ public static class SampleOnOffMotor
                 AIFunctionFactory.Create(ConveyorTools.GetConeyorState),
                 AIFunctionFactory.Create(ConveyorTools.ConeyorStart),
                 AIFunctionFactory.Create(ConveyorTools.ConeyorStop),
+                AIFunctionFactory.Create(ConveyorTools.GetConeyorSpeed),
+                AIFunctionFactory.Create(ConveyorTools.SetConeyorSpeed),
             ]
         );
 
@@ -143,5 +146,35 @@ public static class ConveyorTools
 
         //Console.WriteLine($">> вызов ConeyorStart. Результат записи стопа работы конвейера: {result}");
         return $"Результат записи стопа работы конвейера: {result}";
+    }
+
+    [Description("""
+Возвращает текущую скорость работы конвейера.
+Результат в виде текста со скоростью конвейера от 0 до 100.
+""")]
+    public static async Task<string> GetConeyorSpeed()
+    {
+        //Console.WriteLine(">> вызов GetConeyorSpeed");
+        if (Service == null) return "Нет доступа к оборудованию";
+
+        var speed = await Service.SpeedReadAsync();
+
+        //Console.WriteLine($">> вызов GetConeyorState. значение Speed: {speed.WrappedValue} (Статус: {speed.StatusCode})");
+        return $"Текущее значение Speed: {speed.WrappedValue} (Статус: {speed.StatusCode})";
+    }
+
+    [Description("""
+Отправляет команду установить скорость работы конвейера от 0 до 100.
+Результат - успешность установки скорости в виде текста.
+""")]
+    public static async Task<string> SetConeyorSpeed([Description("Задаваемая скорость работы конвейера в диапазоне 0-100")]int speed)
+    {
+        //Console.WriteLine(">> вызов SetConeyorSpeed");
+        if (Service == null) return "Нет доступа к оборудованию";
+
+        var result = await Service.CommandSetSpeed(speed, CancellationToken.None);
+
+        //Console.WriteLine($">> вызов SetConeyorSpeed. Результат записи скорости работы конвейера: {result}");
+        return $"Результат записи скорости работы конвейера: {result}";
     }
 }
