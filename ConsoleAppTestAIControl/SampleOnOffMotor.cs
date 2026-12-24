@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.AI;
+﻿using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+using Opc.Ua;
 using OpenAI;
 using System;
 using System.ClientModel;
@@ -28,6 +30,7 @@ public static class SampleOnOffMotor
 честно скажите об этом и попросите назвать точные данные.
 Никогда не придумывайте новое оборудование, производство и инструменты.
 Не описывайте вызовы инструментов словами, просто дайте ответ.
+Ты умеешь запускать и останавливать конвейер, а также смотреть его состояние работы.
 """;
 
         var agent = chatClient.AsAIAgent(
@@ -41,15 +44,55 @@ public static class SampleOnOffMotor
             ]
         );
 
+        var session = await agent.CreateSessionAsync();
+
         Console.WriteLine($"Агент: {agent.Name} на звязи");
-        Console.WriteLine("*** Обычный вызов");
+        Console.WriteLine("=== Режим чата ===");
 
-        var question1 = "В каком состоянии конвейер?";
-        Console.WriteLine($"Пользователь: {question1}");
-        Console.WriteLine($"Агент: {(await agent.RunAsync(question1)).Text}");
+        while (true)
+        {
+            Console.Write("Вопрос агенту (пусто для выхода)>: ");
+            var question = Console.ReadLine();
+            if (string.IsNullOrEmpty(question))
+                break;
 
+            try
+            {
+                var reply = (await agent.RunAsync(question, session)).Text;
 
+                Console.WriteLine($"Агент: {reply}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка: {ex}");
+            }
+        }
 
+        //Console.WriteLine("*** Обычный вызов");
+
+        //var question1 = "В каком состоянии сейчас конвейер?";
+        //Console.WriteLine($"Пользователь: {question1}");
+        //Console.WriteLine($"Агент: {(await agent.RunAsync(question1, session)).Text}");
+
+        //Console.WriteLine("Нажать кнопку для запуска ...");
+        //Console.ReadKey();
+
+        //var command1 = "Запусти конвейер";
+        //Console.WriteLine($"Пользователь: {command1}");
+        //Console.WriteLine($"Агент: {(await agent.RunAsync(command1, session)).Text}");
+
+        //Console.WriteLine($"Пользователь: {question1}");
+        //Console.WriteLine($"Агент: {(await agent.RunAsync(question1, session)).Text}");
+
+        //Console.WriteLine("Нажать кнопку для остановки ...");
+        //Console.ReadKey();
+
+        //var command2 = "Останови конвейер";
+        //Console.WriteLine($"Пользователь: {command2}");
+        //Console.WriteLine($"Агент: {(await agent.RunAsync(command2, session)).Text}");
+
+        //Console.WriteLine($"Пользователь: {question1}");
+        //Console.WriteLine($"Агент: {(await agent.RunAsync(question1, session)).Text}");
     }
 }
 
@@ -63,12 +106,12 @@ public static class ConveyorTools
 """)]
     public static async Task<string> GetConeyorState()
     {
-        Console.WriteLine(">> вызов GetConeyorState");
+        //Console.WriteLine(">> вызов GetConeyorState");
         if (Service == null) return "Нет доступа к оборудованию";
 
         var work = await Service.WorkReadAsync();
 
-        Console.WriteLine($">> вызов GetConeyorState. значение Work: {work.WrappedValue} (Статус: {work.StatusCode})");
+        //Console.WriteLine($">> вызов GetConeyorState. значение Work: {work.WrappedValue} (Статус: {work.StatusCode})");
         return $"Текущее значение Work: {work.WrappedValue} (Статус: {work.StatusCode})";
     }
 
@@ -78,11 +121,13 @@ public static class ConveyorTools
 """)]
     public static async Task<string> ConeyorStart()
     {
-        Console.WriteLine(">> вызов ConeyorStart");
+        //Console.WriteLine(">> вызов ConeyorStart");
         if (Service == null) return "Нет доступа к оборудованию";
 
+        var result = await Service.CommandStartAsync(CancellationToken.None);
 
-        return "Метод не реализован";
+        //Console.WriteLine($">> вызов ConeyorStart. Результат записи старта работы конвейера: {result}");
+        return $"Результат записи старта работы конвейера: {result}";
     }
 
     [Description("""
@@ -91,10 +136,12 @@ public static class ConveyorTools
 """)]
     public static async Task<string> ConeyorStop()
     {
-        Console.WriteLine(">> вызов ConeyorStop");
+        //Console.WriteLine(">> вызов ConeyorStop");
         if (Service == null) return "Нет доступа к оборудованию";
 
+        var result = await Service.CommandStopAsync(CancellationToken.None);
 
-        return "Метод не реализован";
+        //Console.WriteLine($">> вызов ConeyorStart. Результат записи стопа работы конвейера: {result}");
+        return $"Результат записи стопа работы конвейера: {result}";
     }
 }
